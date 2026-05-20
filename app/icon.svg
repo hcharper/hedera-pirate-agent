@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="0" y="0" width="64" height="64" rx="12" fill="#1c140a" />
+  <g fill="#f3e3bf">
+    <!-- crossbones -->
+    <rect x="13" y="40" width="38" height="6.5" rx="3.25" transform="rotate(45 32 43)" />
+    <rect x="13" y="40" width="38" height="6.5" rx="3.25" transform="rotate(-45 32 43)" />
+    <circle cx="18" cy="30" r="4.2" />
+    <circle cx="46" cy="30" r="4.2" />
+    <circle cx="18" cy="56" r="4.2" />
+    <circle cx="46" cy="56" r="4.2" />
+    <!-- skull cranium + jaw -->
+    <path d="M32 12 C20 12 14 20 14 29 C14 35 18 39 21 41 L21 45 Q21 48 26 48 L38 48 Q43 48 43 45 L43 41 C46 39 50 35 50 29 C50 20 44 12 32 12 Z" />
+  </g>
+  <!-- eyes + nose (dark) -->
+  <g fill="#1c140a">
+    <ellipse cx="24.5" cy="29" rx="4.6" ry="5.6" />
+    <ellipse cx="39.5" cy="29" rx="4.6" ry="5.6" />
+    <path d="M32 35 L28.5 41 L35.5 41 Z" />
+    <rect x="26" y="45" width="2.2" height="4" rx="1" />
+    <rect x="30.9" y="45" width="2.2" height="5" rx="1" />
+    <rect x="35.8" y="45" width="2.2" height="4" rx="1" />
+  </g>
+</svg>
