@@ -154,6 +154,8 @@ export default function HomePage() {
 
   return (
     <div className="app">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="map-bg" src="/map.png" alt="" aria-hidden />
       <header className="header">
         <CompassRose />
         <div className="title">
@@ -162,14 +164,11 @@ export default function HomePage() {
           </span>
           <span>Captain H-Beard</span>
         </div>
-        <div className="tagline">
-          Chart yer course across the Hedera testnet seas — every voyage marked on the captain&apos;s
-          log.
-        </div>
+        <div className="tagline">Chart yer course across the Hedera testnet seas</div>
         {meta && (
           <div className="log-links">
             <a className="log-link" href={meta.hashscanUrl} target="_blank" rel="noopener noreferrer">
-              📍 Captain&apos;s log · topic <code>{meta.topicId}</code> ↗
+              📍 Captain&apos;s log · <code>{meta.topicId}</code> ↗
             </a>
             <a
               className="log-link"
@@ -188,12 +187,10 @@ export default function HomePage() {
         {showEmpty && (
           <div className="empty">
             <h2>✕ Plot yer first course</h2>
-            Chart a heading, first mate:
             <ul>
-              <li>&ldquo;What be in me treasure chest?&rdquo;</li>
-              <li>&ldquo;Send 1 HBAR to 0.0.&lt;some testnet account&gt;&rdquo;</li>
-              <li>&ldquo;Mint a Plunder NFT collection called Cursed Doubloons&rdquo;</li>
-              <li>&ldquo;Create a topic and submit &lsquo;thar she blows&rsquo; to it&rdquo;</li>
+              <li>Ahoy captain, what be in me treasure chest?</li>
+              <li>Mint a Plunder NFT collection called &ldquo;Cursed Doubloons&rdquo;, symbol DOUBLOON</li>
+              <li>Create a topic called the Crow&apos;s Nest and submit &ldquo;X marks the spot&rdquo; to it</li>
             </ul>
           </div>
         )}
@@ -238,8 +235,8 @@ function CompassRose() {
         <path d="M50 50 L66 66 L57 57 Z" fill="currentColor" />
         <path d="M50 50 L34 66 L43 57 Z" fill="currentColor" />
       </g>
-      {/* main 4-point star (N/E/S/W) */}
-      <path d="M50 8 L55 50 L50 50 L45 50 Z" fill="currentColor" />
+      {/* main 4-point star (N/E/S/W) — north needle is red */}
+      <path d="M50 8 L55 50 L50 50 L45 50 Z" fill="#b81f12" />
       <path d="M50 92 L55 50 L45 50 Z" fill="currentColor" opacity="0.75" />
       <path d="M8 50 L50 45 L50 55 Z" fill="currentColor" opacity="0.75" />
       <path d="M92 50 L50 45 L50 55 Z" fill="currentColor" opacity="0.75" />
