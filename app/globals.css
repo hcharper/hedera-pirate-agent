@@ -31,6 +31,9 @@ body {
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 a {
@@ -40,11 +43,13 @@ a {
 
 .app {
   position: relative;
-  max-width: 620px;
-  margin: 0 auto;
-  padding: 60px 58px 90px;
-  /* match the map's native proportions so 100% x 100% mask shows it true-to-size (no zoom/stretch) */
+  /* fixed-size sheet: height bounded to the viewport, width from the map's aspect ratio.
+     The sheet never grows with chat content — messages scroll inside it instead. */
+  height: min(calc(100vh - 40px), 900px);
   aspect-ratio: 402 / 621;
+  width: auto;
+  margin: 0 auto;
+  padding: 56px 54px 74px;
   display: flex;
   flex-direction: column;
   /* aged parchment fill */
@@ -177,10 +182,20 @@ a {
 .messages {
   position: relative;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 10px 4px 18px;
+  /* hide scrollbar for a clean map look */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.messages::-webkit-scrollbar {
+  display: none;
 }
 
 .message {
@@ -263,10 +278,10 @@ a {
 }
 
 .composer {
-  position: sticky;
-  bottom: 14px;
+  flex-shrink: 0;
   display: flex;
   gap: 8px;
+  margin-top: 10px;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 252, 242, 0.7), transparent 70%),
     #f1e3c2;
@@ -276,6 +291,17 @@ a {
   box-shadow:
     inset 0 0 0 2px rgba(255, 250, 235, 0.5),
     0 6px 16px rgba(43, 29, 10, 0.3);
+}
+
+/* clickable Hedera IDs in chat messages */
+.chat-link {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
+}
+.message.user .chat-link {
+  color: #e7c982;
 }
 
 .composer textarea {

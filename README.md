@@ -6,7 +6,7 @@ Captain H-Beard is an AI agent built on the [Hedera Agent Kit (JS)](https://gith
 
 Built for the Hedera **"Fun Basic Hedera Agent"** bounty.
 
-- 🎬 **Demo video:** _(link added after recording)_
+- 🎬 **Demo video:** [Watch on X](https://x.com/harrisonharpe/status/2057564647750811804)
 - 🔗 **Captain's log on HashScan:** shown live in the app header once the agent boots
 
 ---

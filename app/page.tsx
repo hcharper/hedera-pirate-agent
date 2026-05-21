@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 type ChatMessage =
   | { id: string; role: 'user'; content: string }
@@ -29,6 +29,64 @@ function newId() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
+// Infer the HashScan entity type for a bare 0.0.x id by finding the nearest
+// type keyword anywhere in the message (handles ids far from their context word).
+const ENTITY_KEYWORDS: Record<string, string[]> = {
+  token: ['token', 'nft', 'collection', 'fungible', 'doubloon', 'coin', 'mint'],
+  topic: ['topic', 'consensus', "captain's log", 'captains log', ' log', 'nest', 'message'],
+  account: ['account', 'wallet', 'operator', 'first mate', 'recipient'],
+  contract: ['contract', 'erc20', 'erc721'],
+};
+
+function entityKind(text: string, idx: number): string {
+  const lower = text.toLowerCase();
+  let best = 'token';
+  let bestDist = Infinity;
+  for (const [kind, words] of Object.entries(ENTITY_KEYWORDS)) {
+    for (const w of words) {
+      let i = lower.indexOf(w);
+      while (i !== -1) {
+        const d = Math.abs(i - idx);
+        if (d < bestDist) {
+          bestDist = d;
+          best = kind;
+        }
+        i = lower.indexOf(w, i + 1);
+      }
+    }
+  }
+  return best;
+}
+
+// Turn Hedera entity IDs (0.0.x) and transaction IDs (0.0.x@s.n) in agent text
+// into clickable HashScan testnet links.
+function linkifyHedera(text: string): React.ReactNode[] {
+  const out: React.ReactNode[] = [];
+  const re = /(\d+\.\d+\.\d+@\d+\.\d+)|(\d+\.\d+\.\d+)/g;
+  let last = 0;
+  let key = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    const token = m[0];
+    let href: string;
+    if (m[1]) {
+      const [acct, ts] = token.split('@');
+      href = `https://hashscan.io/testnet/transaction/${acct}-${ts.replace('.', '-')}`;
+    } else {
+      href = `https://hashscan.io/testnet/${entityKind(text, m.index)}/${token}`;
+    }
+    out.push(
+      <a key={key++} className="chat-link" href={href} target="_blank" rel="noopener noreferrer">
+        {token}
+      </a>,
+    );
+    last = re.lastIndex;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 function prettifyToolName(raw: string): string {
   return raw
     .replace(/_/g, ' ')
@@ -54,6 +112,8 @@ export default function HomePage() {
       id = newId();
       window.localStorage.setItem(key, id);
     }
+    // client-only init from localStorage; effect is the correct place for this
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSessionId(id);
   }, []);
 
@@ -150,8 +210,6 @@ export default function HomePage() {
     [handleSend],
   );
 
-  const showEmpty = useMemo(() => messages.length === 0, [messages]);
-
   return (
     <div className="app">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -184,16 +242,14 @@ export default function HomePage() {
       </header>
 
       <section className="messages">
-        {showEmpty && (
-          <div className="empty">
-            <h2>✕ Plot yer first course</h2>
-            <ul>
-              <li>Ahoy captain, what be in me treasure chest?</li>
-              <li>Mint a Plunder NFT collection called &ldquo;Cursed Doubloons&rdquo;, symbol DOUBLOON</li>
-              <li>Create a topic called the Crow&apos;s Nest and submit &ldquo;X marks the spot&rdquo; to it</li>
-            </ul>
-          </div>
-        )}
+        <div className="empty">
+          <h2>✕ Plot yer first course</h2>
+          <ul>
+            <li>Ahoy captain, how many doubloons (HBAR) be in me chest?</li>
+            <li>Forge a fungible token called &ldquo;Grog Coins&rdquo;, symbol GROG, supply 1000</li>
+            <li>Create a topic called the Crow&apos;s Nest and submit &ldquo;Land Ho!!&rdquo; to it</li>
+          </ul>
+        </div>
         {messages.map((m) => (
           <MessageView key={m.id} message={m} />
         ))}
@@ -255,7 +311,11 @@ function MessageView({ message }: { message: ChatMessage }) {
   if (message.role === 'assistant') {
     return (
       <div className="message assistant">
-        {message.content || <span style={{ opacity: 0.5 }}>The captain ponders…</span>}
+        {message.content ? (
+          linkifyHedera(message.content)
+        ) : (
+          <span style={{ opacity: 0.5 }}>The captain ponders…</span>
+        )}
       </div>
     );
   }
@@ -271,7 +331,6 @@ function MessageView({ message }: { message: ChatMessage }) {
           {message.status === 'running' ? '⛵ ' : '✓ '}
           {label}
         </div>
-        {message.output && <div className="tool-output">{message.output}</div>}
       </div>
     );
   }
